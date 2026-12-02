@@ -1,0 +1,16 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+16/11/2026
+Period:
+19h00 - 21h00
+Reservations:
+Conchita Gomez, 19h00, 19h30, baixa, 25
+Hugo Klim, 19h05, 19h35, baixa, 25
+Franz Beckenbauer, 19h15, 19h45, belem, 40
+Michelle Williams, 19h35, 19h40, minibaixa, 15
+Zoe Crimson, 19h35, 19h45, minibaixa, 15
+Albert Einstein, 19h40, 20h00, castelo, 45
+Chris Melga, 19h40, 20h40, castelo, 45
+Mike Shubert, 19h45, 20h35, sintra, 80
+John Malkovich, 20h00, 20h05, minibaixa, 20

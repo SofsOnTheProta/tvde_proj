@@ -1,0 +1,19 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+23/11/2026
+Period:
+13h00 - 15h00
+Services:
+GD 86 GF, Daniel Pereira, Stephan Khal, 12h30, 13h15, alfama, 50, charges
+BB 99 CD, Steven Neale, Giorgio Rossi, 13h00, 13h30, baixa, 25, continues
+GD 87 ES, Nuno Sousa, Pierre Changeaux, 13h15, 13h45, baixa, 10, charges
+GD 86 GF, Daniel Pereira, _no_client_, 14h15, 14h15, _no_circuit_, 0, standby
+TX 28 RR, Pedro Costa, Frank Oz, 14h15, 14h35, minibaixa, 10, terminates
+GD 87 ES, Nuno Sousa, _no_client_, 14h15, 14h45, _no_circuit_, 0, standby
+HI 34 XC, Rita Carvalho, Cavaco Silva, 12h30, 14h40, cascais, 70, continues
+TU 16 TU, Luis Gomes, Stelios Callas, 12h50, 14h50, cristorei, 40, continues
+CH 70 JK, Ana Tavares, Jack Wilson, 13h10, 14h55, cascais, 80, terminates
+BB 99 CD, Steven Neale, Helena Rodriguez, 13h35, 15h15, castelo, 45, continues
+BH 87 AS, Catarina Correia, John Wayne, 14h50, 16h50, sintra, 80, continues
+GD 87 ES, Nuno Sousa, Charles Simpson, 14h45, 17h15, sintra, 80, continues

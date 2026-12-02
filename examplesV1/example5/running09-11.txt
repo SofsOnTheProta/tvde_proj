@@ -1,0 +1,11 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+09/11/2026
+Period:
+09h00 - 11h00
+Services:
+BB 99 CD, Carlos Castro, Xavier Smith, 09h45, 10h15, baixa, 10, continues
+HI 34 XC, Alberto Campos, Paul Sondag, 09h30, 10h30, castelo, 45, continues
+GD 87 ES, Jonas Sousa, Yoshiro Kimoto, 09h50, 10h30, castelo, 45, continues
+GD 86 GF, Duarte Silva, Jack London, 10h00, 10h45, bairroalto, 25, continues

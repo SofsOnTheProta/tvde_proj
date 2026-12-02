@@ -1,0 +1,15 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+23/11/2026
+Period:
+15h00 - 17h00
+Reservations:
+Conchita Suarez, 15h00, 15h45, baixa, 25
+Franz Muller, 15h15, 16h50, belem, 40
+Michelle Pfeiffer, 15h35, 17h35, sintra, 80
+Zoe Ruiz, 15h35, 15h50, minibaixa, 15
+Albert Schumaker, 15h40, 16h40, castelo, 45
+Chris Smith, 15h40, 16h40, castelo, 45
+Mike Melga, 15h45, 17h45, sintra, 80
+John Stuart, 16h00, 16h05, minibaixa, 20
