@@ -166,16 +166,34 @@ def updateDrivers(services, drivers):
     the structure as in the output of getInfo.readDriversFile 
     representing the drivers for the period p.
     """
-    updatedDrivers = {name: info[:] for name, info in drivers.items()}
+    updatedDrivers = {}
+
+    for driverName in drivers:
+        originalDriverInfo = drivers[driverName]
+        copiedDriverInfo = []
+
+        for data in originalDriverInfo:
+            copiedDriverInfo.append(data)
+
+        updatedDrivers[driverName] = copiedDriverInfo
 
     for service in services:
         driverName = service[1]
+
         startTime = service[3]
         endTime = service[4]
 
-        duration = timeToMinutes(endTime) - timeToMinutes(startTime)
-        previousTotal = timeToMinutes(updatedDrivers[driverName][1])
-        updatedDrivers[driverName][1] = minutesToTime(previousTotal + duration)
+        startTimeInMinutes = timeToMinutes(startTime)
+        endTimeInMinutes = timeToMinutes(endTime)
+        serviceDurationInMinutes = endTimeInMinutes - startTimeInMinutes
+
+        previousAccumulatedTime = updatedDrivers[driverName][1]
+        previousAccumulatedTimeInMinutes = timeToMinutes(previousAccumulatedTime)
+
+        newAccumulatedTimeInMinutes = previousAccumulatedTimeInMinutes + serviceDurationInMinutes
+        newAccumulatedTime = minutesToTime(newAccumulatedTimeInMinutes)
+
+        updatedDrivers[driverName][1] = newAccumulatedTime
 
     return updatedDrivers
 
@@ -207,14 +225,29 @@ def updateVehicles(services, vehicles):
     is fully recharged. Vehicles that do not appear in services keep
     their previous values. The input dict vehicles is not modified.
     """
-    updatedVehicles = {plate: info[:] for plate, info in vehicles.items()}
+    updatedVehicles = {}
+
+    for plate in vehicles:
+        originalVehicleInfo = vehicles[plate]
+        copiedVehicleInfo = []
+
+        for data in originalVehicleInfo:
+            copiedVehicleInfo.append(data)
+
+        updatedVehicles[plate] = copiedVehicleInfo
 
     for service in services:
         plate = service[0]
-        kms = int(service[6])
+        kilometresText = service[6]
         status = service[7]
 
-        updatedVehicles[plate][2] = int(updatedVehicles[plate][2]) + kms
+        kilometresInThisService = int(kilometresText)
+
+        previousKilometresText = updatedVehicles[plate][2]
+        previousKilometres = int(previousKilometresText)
+
+        newKilometres = previousKilometres + kilometresInThisService
+        updatedVehicles[plate][2] = newKilometres
 
         if status == "charges":
             updatedVehicles[plate][2] = 0

@@ -1,3 +1,9 @@
+#2026-2027 Programacao 1  
+#Grupo 137
+#67968 Flávia Martins
+#62212 Inês Oliveira
+#65883 Laura de Sousa Faustino
+#64108 Sofia Pedro Marques
 
 import sys
 
