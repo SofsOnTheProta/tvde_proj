@@ -1,4 +1,4 @@
-
+from copy import deepcopy
 
 def readDriversFile(fileName):
 	"""
@@ -144,7 +144,7 @@ def waiting4ServicesList(drivers, vehicles, serv):
     Lexicographic order of drivers's names decides eventual ties in each 
     case above.
     """
-    from copy import deepcopy
+
 
     latestServices = []
     seenDrivers = set()
