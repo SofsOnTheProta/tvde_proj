@@ -65,6 +65,7 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
     
     services = []
     availableDrivers = [driver[:] for driver in waiting4Serv]
+    waitingForVehicle = [driver[:] for driver in waiting4Vehic]
     
     for reservation in reservationsOrdered:
         client = reservation[0]
@@ -79,6 +80,28 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
             if timeToMinutes(driverInfo[4]) <= timeToMinutes(startTime):
                 selectedDriver = driverInfo
                 break
+
+        if selectedDriver is None:
+            standbyDrivers = [
+                driverInfo for driverInfo in availableDrivers
+                if driverInfo[7] == "standby"
+                and timeToMinutes(driverInfo[4]) > timeToMinutes(startTime)
+            ]
+            if standbyDrivers:
+                selectedDriver = min(
+                    standbyDrivers,
+                    key=lambda driverInfo: (
+                        timeToMinutes(driverInfo[4]),
+                        driverInfo[1]
+                    )
+                )
+                originalDuration = timeToMinutes(endTime) - timeToMinutes(startTime)
+                startTime = selectedDriver[4]
+                endTime = str(
+                    (timeToMinutes(startTime) + originalDuration) // 60
+                ).zfill(2) + "h" + str(
+                    (timeToMinutes(startTime) + originalDuration) % 60
+                ).zfill(2)
 
         if selectedDriver != None:
             driver = selectedDriver[1]
@@ -106,10 +129,23 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
                 
                 
             elif status == "charges":
+                rechargeTime = timeToMinutes(endTime) + 60
+                rechargeTime = min(rechargeTime, 21 * 60)
+                standbyTime = str(rechargeTime // 60).zfill(2) + "h" + str(rechargeTime % 60).zfill(2)
+                services.append([plate, driver, "_no_client_", standbyTime, standbyTime, "_no_circuit_", 0, "standby"])
                 availableDrivers.remove(selectedDriver)
+                selectedDriver[3] = standbyTime
+                selectedDriver[4] = standbyTime
+                selectedDriver[7] = "standby"
+                selectedDriver[10] = 0
+                availableDrivers.append(selectedDriver)
 
             elif status == "terminates":
                 availableDrivers.remove(selectedDriver)
+                if waitingForVehicle:
+                    newDriver = waitingForVehicle.pop(0)
+                    standbyTime = endTime
+                    services.append([plate, newDriver[0], "_no_client_", standbyTime, standbyTime, "_no_circuit_", 0, "standby"])
         
     return services
 
@@ -130,11 +166,60 @@ def updateDrivers(services, drivers):
     the structure as in the output of getInfo.readDriversFile 
     representing the drivers for the period p.
     """
+    updatedDrivers = {name: info[:] for name, info in drivers.items()}
+
+    for service in services:
+        driverName = service[1]
+        startTime = service[3]
+        endTime = service[4]
+
+        duration = timeToMinutes(endTime) - timeToMinutes(startTime)
+        previousTotal = timeToMinutes(updatedDrivers[driverName][1])
+        updatedDrivers[driverName][1] = minutesToTime(previousTotal + duration)
+
+    return updatedDrivers
+
 
 
 def updateVehicles(services, vehicles):
     """
-    <to be completed by students>
+    Provides an updated collection of vehicles.
+
+    Requires:
+    services is a list with a structure as in the output of
+    getInfo.updateServices representing the services for a 2 hour
+    period p, sorted by increasing service end time (and then by 
+    plate), where each service is a list or tuple
+    [plate, driver, client, startTime, endTime, circuit, kms, status],
+    with kms the kilometres of the service and status one of
+    "continues", "charges", "terminates" or "standby";
+    vehicles is a dict with the structure as in the output of
+    getInfo.readVehiclesFile representing the vehicles for the 2 hour
+    period immediately preceding period p, mapping each plate to a
+    list [brand, autonomy, kmsSinceLastFullCharge].
+    Ensures:
+    dict of vehicles updated with the information in services, with
+    the structure as in the output of getInfo.readVehiclesFile
+    representing the vehicles for the period p. For each service, the
+    kilometres of the service are added to the kilometres driven since
+    the last full charge of its vehicle; if the status of the service
+    is "charges", that counter is then reset to 0, since the battery
+    is fully recharged. Vehicles that do not appear in services keep
+    their previous values. The input dict vehicles is not modified.
     """
+    updatedVehicles = {plate: info[:] for plate, info in vehicles.items()}
+
+    for service in services:
+        plate = service[0]
+        kms = int(service[6])
+        status = service[7]
+
+        updatedVehicles[plate][2] = int(updatedVehicles[plate][2]) + kms
+
+        if status == "charges":
+            updatedVehicles[plate][2] = 0
+
+    return updatedVehicles
+    
 
 

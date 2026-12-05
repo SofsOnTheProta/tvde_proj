@@ -1,0 +1,15 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+23/11/2026
+Period:
+13h00 - 15h00
+Collaborators:
+Ana Tavares, 09h25, 04h45
+Catarina Correia, 12h00, 02h00
+Daniel Pereira, 09h15, 04h27
+Luis Gomes, 10h30, 03h15
+Nuno Sousa, 10h00, 03h00
+Pedro Costa, 09h00, 04h40
+Rita Carvalho, 10h45, 02h50
+Steven Neale, 09h00, 02h10

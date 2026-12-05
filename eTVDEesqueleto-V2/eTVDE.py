@@ -1,4 +1,10 @@
 
+import sys
+
+import getInfo
+import planning
+import outputStatus
+
 
 def update(nextPeriod, driversFileName, vehiclesFileName, servicesFileName, reservationsFileName):
     """
@@ -30,14 +36,38 @@ def update(nextPeriod, driversFileName, vehiclesFileName, servicesFileName, rese
     drivers = planning.updateDrivers(services, drivers)
     vehicles = planning.updateVehicles(services, vehicles)
 
-    # Write updated files
-    #  	to completed by students:
-    #   ...
+    # Read the period and day from an input header
+    with open(driversFileName, "r") as inFile:
+        allContent = inFile.readlines()
+    day = allContent[3].strip()
+
+    header = (
+        "Company:\n"
+        "Percurso Fenomenal Lda\n"
+        "Day:\n"
+        + day
+        + "\nPeriod:\n"
+        + nextPeriod[:2] + "h00 - " + nextPeriod[3:] + "h00"
+    )
+
+    def replacePeriod(fileName):
+        baseName = fileName.rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
+        oldPeriod = baseName.rsplit(".", 1)[0][-5:]
+        return baseName.replace(oldPeriod, nextPeriod)
+
+    driversOutputName = replacePeriod(driversFileName)
+    vehiclesOutputName = replacePeriod(vehiclesFileName)
+    servicesOutputName = replacePeriod(servicesFileName)
+
+    outputStatus.writeDriversFile(drivers, driversOutputName, header)
+    outputStatus.writeVehiclesFile(vehicles, vehiclesOutputName, header)
+    outputStatus.writeServicesFile(services, servicesOutputName, header)
 
 
 
-inputArgs = sys.argv
-update(inputArgs[1:5])
+if __name__ == "__main__":
+    inputArgs = sys.argv
+    update(*inputArgs[1:6])
 
 
 

@@ -18,6 +18,8 @@ def readDriversFile(fileName):
 	inFile = open(fileName, "r")
 	allContent = inFile.readlines()
 	inFile.close()
+
+	checkFileHead(fileName, allContent)
 	
 	# Ignoring header, turn each line into a list of elements, putting all lists in a list
 	contentDrivers = [[l.strip() for l in line.split(",")] for line in allContent[7:]]
@@ -30,39 +32,85 @@ def readDriversFile(fileName):
 
 
 def readVehiclesFile(fileName):
-    """
-    <to be completed by students>
-    
-    Ensures:
-    dict where each item corresponds to a vehicle listed in 
-    file with fileName, a key is the string with the plate of a vehicle, 
-    ...
-    <to be completed by students>
-    """
+	"""
+	Reads a given file with a list of vehicles into a data collection.
+
+	Requires:
+	fileName is str with the name of a .txt file containing
+	a list of vehicles organized as indicated in "enunciado do projeto".
+	Ensures:
+	dict where each item corresponds to a vehicle listed in
+	file with fileName, a key is the string with the plate of a vehicle,
+	and a value is the list [brand, autonomy, kmsUsed].
+	"""
+	inFile = open(fileName, "r")
+	allContent = inFile.readlines()
+	inFile.close()
+
+	checkFileHead(fileName, allContent)
+	contentVehicles = [[l.strip() for l in line.split(",")] for line in allContent[7:]]
+	vehiclesDict = {vehicle[1]: vehicle[0:1] + vehicle[2:] for vehicle in contentVehicles}
+
+	return vehiclesDict
 
 
 def readServicesFile(fileName):
-    """
-    <to be completed by students>
+	"""
+	Reads a given file with a list of services into a data collection.
 
-    Ensures:
-    list of lists, where each list corresponds to a service listed 
-    in file with fileName and its elements are the elements 
-    belonging to that service in the order provided in the lines of 
-    the file.
-    """
+	Requires:
+	fileName is str with the name of a .txt file containing
+	a list of services organized as indicated in "enunciado do projeto".
+	Ensures:
+	list of lists, where each list corresponds to a service in fileName
+	and contains its elements in the order provided in the file.
+	"""
+	inFile = open(fileName, "r")
+	allContent = inFile.readlines()
+	inFile.close()
+
+	checkFileHead(fileName, allContent)
+	services = [[l.strip() for l in line.split(",")] for line in allContent[7:]]
+
+	return services
 
 
 def readReservationsFile(fileName):
-    """
-    <to be completed by students>
+	"""
+	Reads a given file with a list of reservations into a data collection.
 
-    Ensures:
-    list of lists, where each list corresponds to a reservation
-    listed in file with fileName and ...
-    
-    <to be completed by students>
-    """
+	Requires:
+	fileName is str with the name of a .txt file containing
+	a list of reservations organized as indicated in "enunciado do projeto".
+	Ensures:
+	list of lists, where each list corresponds to a reservation in fileName
+	and contains its elements in the order provided in the file.
+	"""
+	inFile = open(fileName, "r")
+	allContent = inFile.readlines()
+	inFile.close()
+
+	checkFileHead(fileName, allContent)
+	reservations = [[l.strip() for l in line.split(",")] for line in allContent[7:]]
+
+	return reservations
+
+
+def checkFileHead(fileName, allContent):
+	"""
+	Checks that the period in the input file name agrees with its header.
+	Raises the required exception when it does not agree.
+	"""
+	namePeriod = fileName.rsplit(".", 1)[0][-5:]
+	leftTime, rightTime = [time.strip() for time in allContent[5].split("-")]
+	headerPeriod = leftTime[:2] + "-" + rightTime[:2]
+
+	if namePeriod != headerPeriod:
+		raise Exception(
+			"File head error: scope inconsistency between name and header in file "
+			+ fileName.split("\\")[-1].split("/")[-1]
+			+ "."
+		)
 
 
 def waiting4ServicesList(drivers, vehicles, serv):
@@ -96,6 +144,40 @@ def waiting4ServicesList(drivers, vehicles, serv):
     Lexicographic order of drivers's names decides eventual ties in each 
     case above.
     """
+    from copy import deepcopy
+
+    latestServices = []
+    seenDrivers = set()
+    orderedServices = sorted(serv, key=lambda service: (service[4], service[0]), reverse=True)
+
+    for service in orderedServices:
+        driverName = service[1]
+        status = service[7]
+
+        if driverName not in seenDrivers and status not in ("terminates", "charges"):
+            seenDrivers.add(driverName)
+            latestServices.append(deepcopy(service))
+        elif driverName not in seenDrivers and status in ("terminates", "charges"):
+            seenDrivers.add(driverName)
+
+    waitingList = []
+    for service in latestServices:
+        driverName = service[1]
+        plate = service[0]
+
+        accumulatedTime = drivers[driverName][1]
+        vehicleInfo = vehicles[plate]
+        autonomy = vehicleInfo[1]
+        kmsUsed = vehicleInfo[2]
+        waitingList.append(service + [accumulatedTime, autonomy, kmsUsed])
+
+    waitingList.sort(key=lambda service: service[1], reverse=True)
+    waitingList.sort(key=lambda service: service[4])
+    waitingList.sort(
+        key=lambda service: 0 if service[8] == "00h00" else 1
+    )
+
+    return waitingList
 
 
 def waiting4VehiclesList(waiting4Serv, drivers):
@@ -116,6 +198,21 @@ def waiting4VehiclesList(waiting4Serv, drivers):
     of tuples is ordered according to the increasing order of the second 
     element of the tuples, and concerns period p.
     """
+    activeDrivers = {service[1] for service in waiting4Serv}
+    waitingDrivers = []
+
+    for driverName, driverInfo in drivers.items():
+        if driverName not in activeDrivers:
+            waitingDrivers.append((driverName, driverInfo[0]))
+
+    waitingDrivers.sort(
+        key=lambda driver: (
+            int(driver[1][:2]) * 60 + int(driver[1][3:]),
+            driver[0]
+        )
+    )
+
+    return waitingDrivers
 
 
 

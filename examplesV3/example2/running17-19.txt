@@ -1,0 +1,13 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+16/11/2026
+Period:
+17h00 - 19h00
+Services:
+GD 86 GF, Daniel Silva, Carl Pick, 16h45, 17h45, sintra, 80, charges
+BB 99 CD, Catarina Castro, Susanne Smith, 17h45, 18h15, baixa, 10, continues
+TU 16 TU, Nuno Santos, Maria Flick, 17h20, 18h20, mouraria, 30, continues
+HI 34 XC, Ana Campos, Pierre Custeau, 17h30, 18h30, castelo, 45, continues
+GD 87 ES, Jorge Sousa, Chris Simpson, 17h50, 18h30, castelo, 45, continues
+GD 86 GF, Daniel Silva, _no_client_, 18h45, 18h45, _no_circuit_, 0, standby

@@ -1,0 +1,271 @@
+Projeto 
+(este enunciado tem 13 páginas) 
+percursoFenomenal 
+Contexto 
+No sentido de melhorar a qualidade do ambiente urbano, diminuindo o ruído e a poluição 
+atmosférica, as autoridades determinaram que até ao final do ano de 2026 todos os veículos 
+em serviço TVDE têm de ter motores elétricos. A par desta resolução, determinou-se 
+também que o número de horas acumuladas que um condutor pode estar a conduzir um 
+destes veículos seja limitado, para aumentar a segurança dos seus clientes. 
+Estas alterações trarão benefícios para toda a população de Lisboa, mas colocam um desafio 
+à empresa Percurso-Fenomenal Lda., que opera na capital. Esta empresa explora uma frota 
+de TVDEs e por isso as reservas dos seus veículos são todas feitas online através de 
+aplicações dedicadas a este tipo de serviço de mobilidade. 
+Para além dos custos acrescidos que vai envolver, a substituição da frota não apresenta em 
+si outros problemas de maior, bastando para tanto fazer uma encomenda atempada junto do 
+vendedor de veículos elétricos relevante. O grande problema que resta em aberto é como 
+explorar de forma eficaz o serviço oferecido perante as novas condicionantes: 
+Cada condutor tem de terminar a sua jornada de trabalho antes de ultrapassar o limite diário 
+de tempo acumulado de condução.  
+E por serem elétricos, os veículos têm uma autonomia mais reduzida tendo de ser 
+recarregados com frequência e tomando essa recarga mais tempo do que era o caso com o 
+abastecimento para os antigos motores de combustão. 
+1 
+DEPARTAMENTO·DE·INFORMÁTICA 
+1. Software a desenvolver 
+Objetivo 
+Com uma finalidade pedagógica, usando Python 3, neste projeto vai implementar o software 
+percursoFenomenal. É um software que apoia a gestão de uma frota de veículos elétricos e 
+vai ser usado pela empresa Percurso Fenomenal Lda. para gerir os seus veículos e a sua 
+equipa de condutores. 
+Funcionalidade 
+O seu programa recebe uma listagem dos condutores e dos veículos. Recebe também a lista 
+de serviços de TVDE em execução no período atual. Recebe ainda uma lista de reservas de 
+serviços TVDE para o próximo período. 
+O seu programa entrega listagens atualizadas dos condutores e dos veículos para o próximo 
+período. 
+Entrega também uma lista atualizada de serviços TVDE para o próximo período, com a 
+indicação do condutor e veículo atribuído, entre outros elementos. 
+O objetivo é minimizar o tempo de espera dos clientes pelo serviço contratado, assegurar 
+atividade ao maior número de colaboradores na equipa, evitar entrar em contravenção (i.e. 
+ter condutores a conduzir para lá do limite de horas permitido), e evitar incumprimento dos 
+serviços (i.e. que um serviço termine intempestivamente antes do final programado por falta 
+de carga na bateria). 
+Entrada 
+O programa recebe ficheiros com uma estrutura interna para arrumação de informação. Essa 
+estrutura é ilustrada pelos seguintes exemplos fragmentários: 
+collaborators13-15.txt 
+Company: 
+Percurso Fenomenal Lda 
+Day:  
+28/10/2026 
+Period: 
+13h00 - 15h00 
+Collaborators: 
+Abdul Ganesh, 09h25, 04h50 
+Makam Sinva, 12h00, 01h45 
+... 
+Mohamad Zingor, 09h00, 02h25 
+2 
+DEPARTAMENTO·DE·INFORMÁTICA 
+cars13-15.txt 
+Company: 
+Percurso Fenomenal Lda 
+Day:  
+28/10/2026 
+Period: 
+13h00 - 15h00 
+Vehicles: 
+byd, GD 86 ZS, 175, 15 
+dacia, BB 99 TU, 175, 70 
+... 
+fiat, ZH 87 TI, 130, 80 
+running13-15.txt 
+Company: 
+Percurso Fenomenal Lda 
+Day:  
+28/10/2026 
+Period: 
+13h00 - 15h00 
+Services: 
+MM 34 SD, Zask Petrov, Hans Kleper, 12h30, 13h15, belém, 50, charges 
+CF 99 DR, João Pernambuco, Juan Jimenez, 13h00, 13h30, sintra, 25, continues 
+... 
+GD 17 LX, Zezé Camarinha, Jack Newford, 14h45, 17h15, aeroporto, 80, continues 
+reservations15-17.txt 
+Company: 
+Percurso Fenomenal Lda 
+Day:  
+28/10/2026 
+Period: 
+15h00 - 17h00 
+Reservations: 
+Patrick Parmentier, 15h00, 15h45, castelo, 25 
+Jacques Rousseau, 15h15, 16h45, campolide, 40 
+... 
+Josephine Black, 16h00, 16h05, aeroporto, 20 
+Saída 
+O programa produz três listagens, de condutores , veículos e serviços, atualizadas para o 
+período das reservas de acordo com a especificação geral abaixo e com os contratos das 
+funções. As três listagens saem em outros tantos ficheiros, collaboratorsHH-00.txt, 
+carsHH-00.txt e runningHH-00.txt, com estruturas internas semelhantes aos exemplos 
+acima. 
+3 
+DEPARTAMENTO·DE·INFORMÁTICA 
+Especificação geral 
+• O horário diário de funcionamento dos serviços prestados pela companhia é 
+das 9h00 às 21h00. 
+• Para um dado condutor, 5 horas acumuladas de condução é o máximo diário 
+permitido. 
+• Um condutor recebe um veículo e mantém esse mesmo veículo até sair de 
+serviço nesse dia. 
+• Pode haver mais condutores em espera de entrar em atividade do que 
+veículos disponíveis. 
+• Para um dado veículo, o tempo de duração da sua bateria quando totalmente 
+carregada depende do seu modelo e é um dos elementos indicados na 
+listagem de veículos. 
+• Para qualquer veículo, exatamente 1 hora é o tempo para o seu condutor 
+encontrar um ponto de recarga, recarregar totalmente a sua bateria e estar 
+de novo ao serviço. 
+• As diferentes listagens (condutores, veículos, serviços, reservas) são 
+guardadas em ficheiros. 
+• Cada listagem diz respeito a um período de 2 horas e encontra-se atualizada e 
+completa para esse período. 
+• Cada listagem começa com um cabeçalho que contém a indicação da 
+companhia, o dia da operação e o período da operação, como neste exemplo: 
+Company: 
+Percurso Fenomenal Lda 
+Day:  
+28/10/2026 
+Period: 
+13h00 - 15h00 
+• Na listagem de condutores, com um nome como por exemplo 
+collaborators13-15.txt, a seguir ao cabeçalho, cada linha corresponde a 
+um condutor (cujos elementos informativos estão separados por vírgulas) 
+estando a listagem ordenada por ordem alfabética do nome do condutor. 
+Cada condutor é caracterizado pelo nome (e.g. Abdul Ganesh), hora de 
+início da atividade nesse dia (e.g. 09h15), e tempo acumulado de atividade, 
+já incluindo o tempo de atividade que lhe foi atribuído no período em causa 
+(e.g. 04h50), como ilustrado no seguinte exemplo: 
+Abdul Ganesh, 09h15, 04h50 
+• Na listagem de veículos, , com um nome como por exemplo cars13
+15.txt, a seguir ao cabeçalho, cada linha corresponde a um veículo (cujos 
+elementos informativos estão separados por vírgulas) estando a listagem 
+ordenada por ordem lexicográfica da marca do veículo, e depois por 
+matrícula em caso de empate no nome da marca. Cada veículo é 
+caracterizado pela marca (e.g. dacia), pela matrícula (e.g. BB-99-BB), 
+autonomia em quilómetros para uma carga completa da bateria (e.g. 82), 
+quilómetros percorridos desde a última carga completa da bateria, já 
+4 
+DEPARTAMENTO·DE·INFORMÁTICA 
+incluindo os quilómetros a percorrer no período em causa (e.g. 65), como 
+ilustrado no seguinte exemplo: 
+dacia, BB 99 BB, 82, 65 
+• Na listagem de serviços, com um nome como por exemplo running13
+15.txt, a seguir ao cabeçalho, cada linha corresponde a um serviço (cujos 
+elementos informativos estão separados por vírgulas) estando a listagem 
+ordenada por ordem crescente da hora de fim dos serviços, e depois por 
+ordem lexicográfica da matrícula em caso de empate na hora de fim. Cada 
+serviço é caracterizado pela matrícula do veículo (e.g. CH 70 FG), nome do 
+condutor (e.g. Carlitos Bompé), nome do cliente (e.g. Jacqueline 
+Wilson), hora de início do serviço (e.g. 13h10), hora de fim do serviço (e.g. 
+14h10), circuito (e.g. castelo), quilómetros a percorrer no serviço (e.g. 45), 
+e a indicação de continues vs. charges vs. terminates vs. standby se ao 
+final do serviço, respetivamente, o condutor continua em serviço com o 
+veículo (continues), se o condutor e o veículo devem sair de serviço 
+temporariamente para a bateria ser carregada (charges), se o condutor 
+termina a sua atividade nesse dia (terminates), ou se o condutor acaba de 
+entrar ao serviço (standby), como ilustrado no seguinte exemplo: 
+CH 70 FG, Carlitos Bompé, Jacqueline Wilson, 13h10, 14h10, 
+castelo, 45, terminates 
+A atribuição de um veículo (e.g. TX 28 LK) a um condutor (e.g. Olav 
+Montequio) a uma dada hora (e.g. 14h35) é representada na listagem de 
+serviços por uma linha como a do seguinte exemplo: 
+TX 28 LK, Olav Montequio, _no_client_, 14h35, 14h35, 
+_no_circuit_, 0, standby 
+O regresso à atividade de um condutor e seu veículo depois de recarga da 
+bateria é representada de forma semelhante. 
+• Quanto à interrupção da atividade de condutores ou veículos: 
+(i) a indicação de charges deve aparecer se ao final da execução do serviço restar 
+menos de 15 quilómetros de autonomia para a bateria;  
+(ii) caso contrário, a indicação de terminates deve aparecer se ao final da 
+execução do serviço restar menos de 30 minutos para o limite máximo diário 
+de atividade acumulada do condutor, que é de 5 horas. Nesse caso, se 
+houver condutor sem veículo atribuído, o veículo que ficou disponível deve 
+ser atribuído ao primeiro condutor em espera (prioridade para o que chegou 
+mais cedo ao serviço);  
+(iii) caso contrário, a indicação continues deve aparecer. 
+• Na listagem de reservas, com um nome como por exemplo 
+reservations15-17.txt, a seguir ao cabeçalho, cada linha corresponde a 
+uma reserva de serviço (cujos elementos informativos estão separados por 
+vírgulas) estando a listagem ordenada por ordem crescente da hora de início 
+5 
+DEPARTAMENTO·DE·INFORMÁTICA 
+dos serviços, e depois por ordem decrescente de hora de fim em caso de 
+empate. Cada reserva é caracterizada pelo nome do cliente (e.g. Carolina 
+Herrera), hora de início pretendida para o serviço (e.g. 16h00), hora de fim 
+pretendida para o serviço (e.g. 17h30), circuito (e.g. belém), e quilómetros a 
+percorrer no serviço (e.g. 50), como ilustrado no seguinte exemplo: 
+Carolina Herrera, 16h00, 17h30, belém, 50 
+Para efeitos pedagógicos deste projeto, é garantido que na listagem de 
+reservas não surgem serviços cuja conclusão teria de ocorrer depois das 
+21h00, hora de encerramento da atividade diária da empresa. 
+Estrutura da aplicação 
+A aplicação percursoFenomenal é composta pelo programa eTVDE.py e pelo menos pelos 
+seguintes módulos a que este recorre: 
+getInfo.py 
+planning.py 
+outputStatus.py 
+Estes módulos devem necessariamente incluir, entre possivelmente outras que entender 
+necessárias ou convenientes, as funções dos respetivos esqueletos fornecidos em anexo a 
+este enunciado, que devem efetivamente ser invocadas para a resolução do projeto. 
+O programa eTVDE.py contém a função update cuja chamada assegura o funcionamento da 
+aplicação. 
+Os estudantes podem acrescentar outras funções neste módulos e outros módulos caso 
+decidam tal ser relevante para melhorar a sua resolução do projeto. 
+Em vista de conter o projeto dentro dos seus limites pedagógicos, as pré-condições sobre a 
+estrutura interna dos ficheiros de input, respeitante ao formato de arrumação da informação, 
+não devem ser verificadas (assumimos que os ficheiros vêm todos bem estruturados).  
+Nos ficheiros fornecidos ao programa, se o período relevante é o 07-09, i.e. o período 
+imediatamente anterior ao primeiro período de serviço do dia, então nos ficheiros relevantes, 
+todos os condutores surgirão com 0 horas de atividade acumulada, todos os carros surgirão 
+com autonomia máxima respetiva, e a lista de serviços está vazia. Em vista de conter o 
+projeto dentro dos seus limites pedagógicos, estas condições não são para ser verificadas na 
+resolução deste projeto. 
+Linguagem 
+A linguagem do input e output do software para utilizadores humanos é o inglês. 
+A linguagem da documentação, especificação, nomeação de funções, variáveis, comentários 
+no código etc é também o inglês. A chamada notação emCamelo (camelCase notation) deve 
+ser seguida para os nomes de variáveis, funções, módulos, etc. 
+6 
+DEPARTAMENTO·DE·INFORMÁTICA 
+Executar a aplicação 
+A aplicação é executada através da seguinte instrução na linha de comandos: 
+python eTVDE.py per inputFile1 inputFile2 inputFile3 inputFile4 
+MUITA ATENÇÃO: 
+inputFile1 é um ficheiro com a listagem dos condutores. 
+inputFile2 é um ficheiro com a listagem dos carros. 
+inputFile3 é um ficheiro com a listagem dos serviços já atribuídos. 
+inputFile4 é um ficheiro com a listagem das reservas. 
+per assume um dos valores 09-11, 11-13, ..., 19-21, que indica o período do dia para que 
+o planeamento deve ser feito. 
+MUITA ATENÇÃO: 
+A ordem destes ficheiros na linha de comandos tem de ser exatamente como a 
+indicada acima. 
+Os ficheiros dos módulos construídos para o projeto encontram-se na mesma diretoria onde 
+se encontram os restantes ficheiros de código. 
+Os ficheiros de saída produzidos pela aplicação são escritos numa subdiretoria na mesma 
+diretoria onde se encontram os ficheiros de input e os de código. Essa subdiretoria tem o nome 
+outputper, em que o sufixo per é como introduzido na linha de comando. 
+Exceção 
+O programa deve lançar a exceção: 
+File head error: scope inconsistency between name and header in file <name of 
+file>. 
+quando num ficheiro de input se verificar inconsistência entre o seu nome e o seu cabeçalho 
+quanto à hora. Deve ser lançada uma exceção por qualquer ficheiro de entrada em que ocorrer 
+este tipo de inconsistência. 
+Em vista de conter o projeto dentro dos seus limites pedagógicos, as pré-condições sobre a 
+restante estrutura interna dos ficheiros de input, respeitante ao formato de arrumação da 
+informação, exemplificado acima, não devem ser verificadas, ou seja, assumimos que os 
+ficheiros vêm todos bem estruturados. 
+Dicas 
+Para ordenação de coleções, sugere-se o recurso ao método sort ou da função sorted da 
+biblioteca padrão do Python.  Um pequeno manual encontra-se aqui:   
+https://wiki.python.org/moin/HowTo/Sorting 
+7 
+DEPARTAMENTO·DE·INFORMÁTICA 
+Para obter os nomes dos ficheiros a partir da instrução de arranque do programa na linha de 
+comandos acima indicada, sugere-se a utilização da varíavel argv do módulo sys. 
+Especificação e explicação encontram-se aqui: 
+https://docs.python.org/3/library/sys.html 
+https://www.tutorialspoint.com/python/python_command_line_arguments.htm

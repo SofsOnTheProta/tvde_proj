@@ -18,13 +18,67 @@ def writeDriversFile(drivers, fileName, header):
     drivers in drivers, organized as in the examples in "enunciado",
     concerning period p.
     """
+    drivers = deepcopy(drivers)
+    driversOrdered = sorted(drivers.items(), key=lambda item: item[0])
+
+    driversContent = "\n".join(
+        [
+            header + "\nCollaborators:",
+            *[", ".join([driverName] + driverInfo) for driverName, driverInfo in driversOrdered]
+        ]
+    )
+
+    period = fileName.rsplit(".", 1)[0][-5:]
+    outputName = "output" + period
+    moduleDir = Path(__file__).resolve().parent
+    outFolder = moduleDir / outputName
+    outFolder.mkdir(exist_ok=True)
+
+    outFilePath = outFolder / fileName
+    outFile = open(outFilePath, "w")
+    outFile.write(driversContent)
+    outFile.close()
 
 
 
 def writeVehiclesFile(vehicles, fileName, header):
     """
-    <to be completed by students>
+    Writes a collection of vehicles into a file.
+
+    Requires:
+    vehicles is a dict with the structure as in the output of
+    getInfo.readVehiclesFile;
+    fileName is str with the name of a .txt file;
+    header is a string with a header as in the examples provided;
+    vehicles, fileName and header concern the same 2 hour period p.
+    Ensures:
+    writing of file named fileName containing the collection of
+    vehicles in vehicles, ordered by brand and plate.
     """
+    vehicles = deepcopy(vehicles)
+    vehiclesOrdered = sorted(
+        vehicles.items(),
+        key=lambda item: (item[1][0], item[0])
+    )
+
+    vehiclesContent = "\n".join(
+        [
+            header + "\nVehicles:",
+            *[", ".join(map(str, [vehicleInfo[0], plate] + vehicleInfo[1:]))
+              for plate, vehicleInfo in vehiclesOrdered]
+        ]
+    )
+
+    period = fileName.rsplit(".", 1)[0][-5:]
+    outputName = "output" + period
+    moduleDir = Path(__file__).resolve().parent
+    outFolder = moduleDir / outputName
+    outFolder.mkdir(exist_ok=True)
+
+    outFilePath = outFolder / fileName
+    outFile = open(outFilePath, "w")
+    outFile.write(vehiclesContent)
+    outFile.close()
 
 
 
@@ -53,13 +107,13 @@ def writeServicesFile(services, fileName, header):
 	#From list to string
 	servicesContent = "\n".join(
 		[
-			header+"Services:", 
+			header+"\nServices:",
 			*[", ".join(map(str, service)) for service in services]
 		]
 	)
 	
 	#Prepare the name of the sub-folder
-	per = fileName[7:12]
+	per = fileName.rsplit(".", 1)[0][-5:]
 	outputName = "output"+per
 	
 	# Get the directory where the present module is located
