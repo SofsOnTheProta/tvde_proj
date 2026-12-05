@@ -809,10 +809,14 @@ O algoritmo efetua:
 
 1. copia dos servicos;
 2. ordenacao pelo fim do servico;
-3. percorrer os servicos do mais recente para o mais antigo;
-4. guardar apenas o ultimo servico de cada condutor;
-5. excluir condutores que terminaram ou foram para recarga;
-6. juntar a informacao do condutor e do veiculo.
+3. guardar a representacao mais recente de cada condutor;
+4. excluir condutores que terminaram ou estao a recarregar;
+5. juntar a informacao do condutor e do veiculo.
+
+A lista final coloca primeiro os condutores sem atividade acumulada, por
+nome em ordem lexicografica inversa. Os restantes ficam ordenados pela hora
+de disponibilidade e, em caso de empate, pelo nome em ordem inversa, como
+nos outputs fornecidos.
 
 Para cada condutor ativo, a lista final pode parecer assim:
 
@@ -865,16 +869,19 @@ Depois percorre todos os condutores:
 for driverName, driverInfo in drivers.items():
 ```
 
-Quando o condutor nao esta ativo:
+Quando o condutor nao esta ativo e ainda nao atingiu o limite diario:
 
 ```python
-waitingDrivers.append((driverName, driverInfo[0]))
+if accumulatedActivity <= 270:
+    waitingDrivers.append((driverName, driverInfo[0]))
 ```
 
 Guarda:
 
 - o nome do condutor;
 - a hora em que chegou.
+- condutores com mais de 4h30 acumuladas nao voltam a entrar em espera,
+  porque ja terminaram a atividade diaria.
 
 Finalmente ordena pela hora de chegada e depois pelo nome:
 
@@ -931,20 +938,24 @@ em ordem lexicografica.
 
 ## 15. Escolha do condutor disponivel
 
-Para cada reserva:
+Para cada reserva, a lista e reordenada usando primeiro a atividade
+acumulada, depois a hora de disponibilidade e, em caso de empate, o nome
+em ordem inversa.
 
 ```python
-for driverInfo in availableDrivers:
-    if timeToMinutes(driverInfo[4]) <= timeToMinutes(startTime):
-        selectedDriver = driverInfo
-        break
+candidateStart = max(reservationStart, driverAvailability)
+remainingAutonomy = autonomy - kmsUsed
+
+if accumulatedMinutes + serviceDuration <= 300 and remainingAutonomy >= kms:
+    selectedDriver = driverInfo
+    startTime = candidateStart
+    endTime = candidateStart + serviceDuration
 ```
 
-O indice `4` da entrada e a hora em que o condutor fica disponivel.
-
-Se essa hora for menor ou igual ao inicio da reserva, pode atribuir-se a reserva.
-
-O primeiro condutor encontrado e escolhido.
+Assim, uma reserva pode comecar depois da hora pedida se o condutor ainda
+estiver ocupado. O programa preserva a duracao original. Se nenhum condutor
+puder realizar a viagem sem exceder a autonomia ou as 5 horas, a reserva
+nao e atribuida.
 
 ## 16. Estados criados pela planeacao
 
@@ -988,6 +999,8 @@ services.append([
 ```
 
 Esta entrada representa o momento em que o condutor e o veiculo ficam novamente disponiveis.
+O tempo acumulado do condutor e atualizado pelo servico, mas nao pelo
+intervalo `standby`.
 
 ### 16.3 `terminates`
 
@@ -1008,6 +1021,13 @@ newDriver = waitingForVehicle.pop(0)
 ```
 
 Depois e criada uma entrada `standby`.
+O novo condutor e acrescentado a fila de ativos com o mesmo veiculo e pode
+receber reservas seguintes.
+
+Um servico que ja estava em curso e continua para alem do fim do periodo e
+representado por uma entrada `standby`, para preservar a hora em que o
+condutor e o veiculo voltam a estar disponiveis. Esta entrada nao acrescenta
+tempo de conducao nem quilometros.
 
 ## 17. Escrita dos ficheiros
 

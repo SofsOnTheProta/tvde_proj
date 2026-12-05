@@ -1,0 +1,12 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+16/11/2026
+Period:
+19h00 - 21h00
+Collaborators:
+Ana Campos, 13h25, 02h20
+Catarina Castro, 14h00, 02h15
+Daniel Silva, 15h15, 03h27
+Jorge Sousa, 11h20, 04h45
+Nuno Santos, 10h00, 04h15

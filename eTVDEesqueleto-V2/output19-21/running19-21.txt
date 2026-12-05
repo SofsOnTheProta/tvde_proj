@@ -1,0 +1,19 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+16/11/2026
+Period:
+19h00 - 21h00
+Services:
+BB 99 CD, Catarina Castro, Conchita Gomez, 19h00, 19h30, baixa, 25, charges
+TU 16 TU, Nuno Santos, Hugo Klim, 19h05, 19h35, baixa, 25, continues
+TU 16 TU, Nuno Santos, Michelle Williams, 19h35, 19h40, minibaixa, 15, continues
+GD 87 ES, Jorge Sousa, Zoe Crimson, 19h35, 19h45, minibaixa, 15, continues
+HI 34 XC, Ana Campos, Franz Beckenbauer, 19h15, 19h45, belem, 40, charges
+TU 16 TU, Nuno Santos, Albert Einstein, 19h40, 20h00, castelo, 45, charges
+BB 99 CD, Catarina Castro, _no_client_, 20h30, 20h30, _no_circuit_, 0, standby
+GD 87 ES, Jorge Sousa, Mike Shubert, 19h45, 20h35, sintra, 80, charges
+GD 86 GF, Daniel Silva, Chris Melga, 19h40, 20h40, castelo, 45, continues
+HI 34 XC, Ana Campos, _no_client_, 20h45, 20h45, _no_circuit_, 0, standby
+GD 87 ES, Jorge Sousa, _no_client_, 21h00, 21h00, _no_circuit_, 0, standby
+TU 16 TU, Nuno Santos, _no_client_, 21h00, 21h00, _no_circuit_, 0, standby

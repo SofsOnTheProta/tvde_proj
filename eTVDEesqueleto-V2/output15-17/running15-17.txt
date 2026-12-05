@@ -1,0 +1,14 @@
+Company:
+Percurso Fenomenal Lda
+Day:
+23/11/2026
+Period:
+15h00 - 17h00
+Services:
+GD 86 GF, Daniel Pereira, Conchita Suarez, 15h00, 15h45, baixa, 25, terminates
+GD 86 GF, Pedro Costa, _no_client_, 15h45, 15h45, _no_circuit_, 0, standby
+BB 99 CD, Steven Neale, Zoe Ruiz, 15h35, 15h50, minibaixa, 15, continues
+BB 99 CD, Steven Neale, John Stuart, 16h00, 16h05, minibaixa, 20, continues
+HI 34 XC, Rita Carvalho, Franz Muller, 15h15, 16h50, belem, 40, continues
+TU 16 TU, Luis Gomes, Michelle Pfeiffer, 15h35, 17h35, sintra, 80, charges
+TU 16 TU, Luis Gomes, _no_client_, 18h35, 18h35, _no_circuit_, 0, standby

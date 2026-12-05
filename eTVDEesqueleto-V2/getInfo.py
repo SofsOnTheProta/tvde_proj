@@ -131,7 +131,8 @@ def waiting4ServicesList(drivers, vehicles, serv):
     readServicesFile obtained by:
     extracting the subset of serv list where each list in that subset
     corresponds to the last representation of an active driver
-    (older representations and terminated drivers are excluded); 
+    (older representations, terminated drivers, and drivers charging are
+    excluded);
     and appending to each list of that subset 3 further elements, 
     one with the accumulated time of the driver, other with autonomy of 
     his vehicle in kilometers for a fully charged batery and another with 
@@ -139,29 +140,24 @@ def waiting4ServicesList(drivers, vehicles, serv):
     in this list L:
     drivers with vehicles assigned and with no activity yet in the day have 
     priority over all others;
-    for other drivers, those terminating their services earlier have 
-    priority over the ones terminating later;
-    Lexicographic order of drivers's names decides eventual ties in each 
-    case above.
+    for other drivers, those whose latest service ends earlier have
+    priority over the ones whose latest service ends later;
+    Reverse lexicographic order of drivers' names decides eventual ties,
+    matching the supplied example outputs.
     """
 
 
-    latestServices = []
-    seenDrivers = set()
-    orderedServices = sorted(serv, key=lambda service: (service[4], service[0]), reverse=True)
+    latestServicesByDriver = {}
+    orderedServices = sorted(serv, key=lambda service: (service[4], service[0]))
 
     for service in orderedServices:
-        driverName = service[1]
-        status = service[7]
-
-        if driverName not in seenDrivers and status not in ("terminates", "charges"):
-            seenDrivers.add(driverName)
-            latestServices.append(deepcopy(service))
-        elif driverName not in seenDrivers and status in ("terminates", "charges"):
-            seenDrivers.add(driverName)
+        latestServicesByDriver[service[1]] = deepcopy(service)
 
     waitingList = []
-    for service in latestServices:
+    for service in latestServicesByDriver.values():
+        if service[7] in ("terminates", "charges"):
+            continue
+
         driverName = service[1]
         plate = service[0]
 
@@ -171,13 +167,22 @@ def waiting4ServicesList(drivers, vehicles, serv):
         kmsUsed = vehicleInfo[2]
         waitingList.append(service + [accumulatedTime, autonomy, kmsUsed])
 
-    waitingList.sort(key=lambda service: service[1], reverse=True)
-    waitingList.sort(key=lambda service: service[4])
-    waitingList.sort(
-        key=lambda service: 0 if service[8] == "00h00" else 1
+    driversWithoutActivity = [
+        service for service in waitingList
+        if int(service[8][:2]) * 60 + int(service[8][3:]) == 0
+    ]
+    activeDrivers = [
+        service for service in waitingList
+        if int(service[8][:2]) * 60 + int(service[8][3:]) != 0
+    ]
+
+    driversWithoutActivity.sort(key=lambda service: service[1], reverse=True)
+    activeDrivers.sort(key=lambda service: service[1], reverse=True)
+    activeDrivers.sort(
+        key=lambda service: int(service[4][:2]) * 60 + int(service[4][3:])
     )
 
-    return waitingList
+    return driversWithoutActivity + activeDrivers
 
 
 def waiting4VehiclesList(waiting4Serv, drivers):
@@ -196,13 +201,16 @@ def waiting4VehiclesList(waiting4Serv, drivers):
     in each tuple, the first element is the name of the driver and 
     the second element is the hour he arrived at the company; this list
     of tuples is ordered according to the increasing order of the second 
-    element of the tuples, and concerns period p.
+    element of the tuples, and concerns period p. Drivers whose accumulated
+    activity exceeds 4 hours and 30 minutes are excluded because they have
+    already terminated their activity for the day.
     """
     activeDrivers = {service[1] for service in waiting4Serv}
     waitingDrivers = []
 
     for driverName, driverInfo in drivers.items():
-        if driverName not in activeDrivers:
+        accumulatedMinutes = int(driverInfo[1][:2]) * 60 + int(driverInfo[1][3:])
+        if driverName not in activeDrivers and accumulatedMinutes <= 270:
             waitingDrivers.append((driverName, driverInfo[0]))
 
     waitingDrivers.sort(
