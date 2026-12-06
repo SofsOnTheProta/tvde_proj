@@ -86,9 +86,13 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
             availableTime = timeToMinutes(driverInfo[4])
             accumulatedMinutes = timeToMinutes(driverInfo[8])
             remainingAutonomy = int(driverInfo[9]) - int(driverInfo[10])
-            if (availableTime <= reservationStart and accumulatedMinutes + serviceDuration <= 300 and remainingAutonomy >= kilometres):
+            
+            possibleStart = max(availableTime, reservationStart)
+            possibleEnd = possibleStart + serviceDuration
+            
+            if (accumulatedMinutes + serviceDuration <= 300 and remainingAutonomy >= kilometres and possibleEnd <= 21 * 60):
                 selectedDriver = driverInfo
-                serviceStart = reservationStart
+                serviceStart = possibleStart
                 break
 
         if selectedDriver is None:
@@ -139,11 +143,13 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
             availableDrivers.remove(selectedDriver)
 
             if waitingForVehicle:
-                newDriverName = waitingForVehicle.pop(0)[0]
+                newDriverInfo = waitingForVehicle.pop(0)
+                newDriverName = newDriverInfo[0]
+                newDriverAccumulatedTime = newDriverInfo[2]
 
                 services.append([plate, newDriverName, "_no_client_", endTime, endTime, "_no_circuit_", 0, "standby"])
 
-                availableDrivers.append([plate, newDriverName, "_no_client_", endTime, endTime, "_no_circuit_", 0, "standby", "00h00", autonomy, int(kmsUsed) + kilometres])
+                availableDrivers.append([plate, newDriverName, "_no_client_", endTime, endTime, "_no_circuit_", 0, "standby", newDriverAccumulatedTime, autonomy, int(kmsUsed) + kilometres])
 
     if reservationsOrdered:
         earliestReservationStart = min(timeToMinutes(reservation[1]) for reservation in reservationsOrdered)
