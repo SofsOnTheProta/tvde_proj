@@ -59,32 +59,19 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
     the service is marked "terminates" and the vehicle is assigned to the
     earliest eligible waiting driver.
     """
-
-    reservationsOrdered = sorted(
-        reservations,
-        key=lambda reservation: (
-            reservation[1],
-            reservation[0]
-        )
-    )
+    
+    reservationsOrdered = sorted(reservations, key=lambda r: (timeToMinutes(r[1]),-timeToMinutes(r[2])))
 
     services = []
-
-    # Waiting entries are copied so that the original waiting lists remain
-    # unchanged and this function can update the copied entries.
     availableDrivers = deepcopy(waiting4Serv)
     waitingForVehicle = deepcopy(waiting4Vehic)
 
     def sortAvailableDrivers():
         availableDrivers.sort(key=lambda driverInfo: driverInfo[1], reverse=True)
-        availableDrivers.sort(
-            key=lambda driverInfo: timeToMinutes(driverInfo[4])
-        )
-        availableDrivers.sort(
-            key=lambda driverInfo: 0
+        availableDrivers.sort(key=lambda driverInfo: timeToMinutes(driverInfo[4]))
+        availableDrivers.sort(key=lambda driverInfo: 0
             if timeToMinutes(driverInfo[8]) == 0
-            else 1
-        )
+            else 1)
 
     for reservation in reservationsOrdered:
         client = reservation[0]
@@ -93,9 +80,7 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
         circuit = reservation[3]
         kms = reservation[4]
         reservationStart = timeToMinutes(requestedStart)
-        serviceDuration = (
-            timeToMinutes(requestedEnd) - reservationStart
-        )
+        serviceDuration = (timeToMinutes(requestedEnd) - reservationStart)
         kilometres = int(kms)
 
         sortAvailableDrivers()
@@ -104,18 +89,11 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
 
         for driverInfo in availableDrivers:
             availableTime = timeToMinutes(driverInfo[4])
-            candidateStart = max(reservationStart, availableTime)
             accumulatedMinutes = timeToMinutes(driverInfo[8])
-            remainingAutonomy = (
-                int(driverInfo[9]) - int(driverInfo[10])
-            )
-
-            if (
-                accumulatedMinutes + serviceDuration <= 300
-                and remainingAutonomy >= kilometres
-            ):
+            remainingAutonomy = int(driverInfo[9]) - int(driverInfo[10])
+            if (availableTime <= reservationStart and accumulatedMinutes + serviceDuration <= 300 and remainingAutonomy >= kilometres):
                 selectedDriver = driverInfo
-                serviceStart = candidateStart
+                serviceStart = reservationStart
                 break
 
         if selectedDriver is None:
@@ -130,25 +108,9 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
         autonomy = selectedDriver[9]
         kmsUsed = selectedDriver[10]
 
-        status = getServiceStatus(
-            kms,
-            autonomy,
-            kmsUsed,
-            accumulatedTime,
-            startTime,
-            endTime
-        )
+        status = getServiceStatus(kms, autonomy, kmsUsed, accumulatedTime, startTime, endTime)
 
-        services.append([
-            plate,
-            driver,
-            client,
-            startTime,
-            endTime,
-            circuit,
-            kms,
-            status
-        ])
+        services.append([plate, driver, client, startTime, endTime, circuit, kms, status])
 
         if status == "continues":
             selectedDriver[3] = startTime
@@ -168,23 +130,10 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
             standbyTime = minutesToTime(rechargeMinutes)
 
             accumulatedMinutes = timeToMinutes(accumulatedTime)
-            selectedDriver[8] = minutesToTime(
-                accumulatedMinutes + serviceDuration
-            )
+            selectedDriver[8] = minutesToTime(accumulatedMinutes + serviceDuration)
 
-            services.append([
-                plate,
-                driver,
-                "_no_client_",
-                standbyTime,
-                standbyTime,
-                "_no_circuit_",
-                0,
-                "standby"
-            ])
+            services.append([plate, driver, "_no_client_", standbyTime, standbyTime, "_no_circuit_", 0, "standby"])
 
-            # The same driver and vehicle become available again after the
-            # one-hour recharge. Update their availability in the copied list.
             selectedDriver[3] = standbyTime
             selectedDriver[4] = standbyTime
             selectedDriver[6] = 0
@@ -197,57 +146,18 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
             if waitingForVehicle:
                 newDriverName = waitingForVehicle.pop(0)[0]
 
-                services.append([
-                    plate,
-                    newDriverName,
-                    "_no_client_",
-                    endTime,
-                    endTime,
-                    "_no_circuit_",
-                    0,
-                    "standby"
-                ])
+                services.append([plate, newDriverName, "_no_client_", endTime, endTime, "_no_circuit_", 0, "standby"])
 
-                availableDrivers.append([
-                    plate,
-                    newDriverName,
-                    "_no_client_",
-                    endTime,
-                    endTime,
-                    "_no_circuit_",
-                    0,
-                    "standby",
-                    "00h00",
-                    autonomy,
-                    int(kmsUsed) + kilometres
-                ])
+                availableDrivers.append([plate, newDriverName, "_no_client_", endTime, endTime, "_no_circuit_", 0, "standby", "00h00", autonomy, int(kmsUsed) + kilometres])
 
     if reservationsOrdered:
-        earliestReservationStart = min(
-            timeToMinutes(reservation[1])
-            for reservation in reservationsOrdered
-        )
-        periodStart = (
-            9 * 60
-            + ((earliestReservationStart - 9 * 60) // 120) * 120
-        )
+        earliestReservationStart = min(timeToMinutes(reservation[1]) for reservation in reservationsOrdered)
+        periodStart = (9 * 60 + ((earliestReservationStart - 9 * 60) // 120) * 120)
         periodEnd = periodStart + 120
 
         for driverInfo in waiting4Serv:
-            if (
-                driverInfo[7] == "continues"
-                and timeToMinutes(driverInfo[4]) > periodEnd
-            ):
-                services.append([
-                    driverInfo[0],
-                    driverInfo[1],
-                    "_no_client_",
-                    driverInfo[3],
-                    driverInfo[4],
-                    "_no_circuit_",
-                    0,
-                    "standby"
-                ])
+            if (driverInfo[7] == "continues" and timeToMinutes(driverInfo[4]) > periodEnd):
+                services.append([driverInfo[0], driverInfo[1], "_no_client_", driverInfo[3], driverInfo[4], "_no_circuit_", 0, "standby"])
 
     return services
 
@@ -269,48 +179,24 @@ def updateDrivers(services, drivers):
     representing the drivers for the period p. Entries marked "standby"
     do not add driving time.
     """
-    # Create an independent copy because the original collection belongs
-    # to the previous period and must not be modified directly.
-    # deepcopy creates independent copies of the dictionary and every list
-    # stored inside it. This prevents changes to updatedDrivers from changing
-    # the drivers dictionary from the previous period.
     updatedDrivers = deepcopy(drivers)
 
-    # Visit every service assigned to the current period.
     for service in services:
         if service[7] == "standby":
             continue
-
-        # In a service, index 1 contains the driver's name.
+            
         driverName = service[1]
-
-        # Index 3 contains the start time and index 4 the end time.
         startTime = service[3]
         endTime = service[4]
-
-        # Convert the text times into minutes before subtracting them.
         startTimeInMinutes = timeToMinutes(startTime)
         endTimeInMinutes = timeToMinutes(endTime)
-
-        # The difference is the duration of this particular service.
         serviceDurationInMinutes = endTimeInMinutes - startTimeInMinutes
-
-        # Index 1 of the driver's copy contains the accumulated time.
         previousAccumulatedTime = updatedDrivers[driverName][1]
-
-        # Convert the previous accumulated time so it can be added.
         previousAccumulatedTimeInMinutes = timeToMinutes(previousAccumulatedTime)
-
-        # Add this service's duration to the accumulated driving time.
         newAccumulatedTimeInMinutes = previousAccumulatedTimeInMinutes + serviceDurationInMinutes
-
-        # Convert the total back to the project's "HHhMM" format.
         newAccumulatedTime = minutesToTime(newAccumulatedTimeInMinutes)
-
-        # Replace the old accumulated time in the copied driver data.
         updatedDrivers[driverName][1] = newAccumulatedTime
 
-    # Return the complete updated collection of drivers.
     return updatedDrivers
 
 
@@ -341,50 +227,26 @@ def updateVehicles(services, vehicles):
     is fully recharged. Vehicles that do not appear in services keep
     their previous values. The input dict vehicles is not modified.
     """
-    # Create an independent copy because the original vehicle collection
-    # belongs to the period immediately before the current period.
-    # Create a deep copy of the vehicles and process independent copies of
-    # the services. This ensures neither input collection is modified.
     updatedVehicles = deepcopy(vehicles)
-    servicesOrdered = sorted(
-        deepcopy(services),
-        key=lambda service: (service[4], service[0])
-    )
+    servicesOrdered = sorted(deepcopy(services), key=lambda service: (service[4], service[0]))
 
-    # Visit every service in output order: end time, then plate.
     for service in servicesOrdered:
-        # In a service, index 0 contains the vehicle plate.
         plate = service[0]
-
-        # Index 6 contains the kilometres travelled by this service.
         kilometresText = service[6]
-
-        # Index 7 contains the service status.
         status = service[7]
-
-        # Kilometres arrive as text, so convert them to an integer.
         kilometresInThisService = int(kilometresText)
-
-        # A standby entry has no travelled kilometres. It must not reset
-        # the vehicle's counter in updateVehicles.
         if status == "standby":
             continue
 
-        # Index 2 contains kilometres travelled since the last full charge.
         previousKilometresText = updatedVehicles[plate][2]
         previousKilometres = int(previousKilometresText)
 
-        # Add the kilometres travelled in this service.
         newKilometres = previousKilometres + kilometresInThisService
         updatedVehicles[plate][2] = newKilometres
 
-        # "charges" is the last service before the vehicle enters recharge.
-        # Counting the travelled kilometres first is important, and then the
-        # full recharge resets the kilometre counter to zero.
         if status == "charges":
             updatedVehicles[plate][2] = 0
 
-    # Return the complete updated collection of vehicles.
     return updatedVehicles
     
 
