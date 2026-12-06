@@ -1,5 +1,10 @@
 from copy import deepcopy
 
+def timeToMinutes(time):
+    hours = int(time[:2])
+    minutes = int(time[3:])
+    return hours * 60 + minutes
+
 def readDriversFile(fileName):
 	"""
 	Reads a given file with a list of drivers into a data collection.
