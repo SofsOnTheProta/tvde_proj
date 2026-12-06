@@ -106,11 +106,7 @@ def checkFileHead(fileName, allContent):
 	headerPeriod = leftTime[:2] + "-" + rightTime[:2]
 
 	if namePeriod != headerPeriod:
-		raise Exception(
-			"File head error: scope inconsistency between name and header in file "
-			+ fileName.split("\\")[-1].split("/")[-1]
-			+ "."
-		)
+		raise Exception("File head error: scope inconsistency between name and header in file" + fileName.split("\\")[-1].split("/")[-1] + ".")
 
 
 def waiting4ServicesList(drivers, vehicles, serv):
@@ -167,20 +163,12 @@ def waiting4ServicesList(drivers, vehicles, serv):
         kmsUsed = vehicleInfo[2]
         waitingList.append(service + [accumulatedTime, autonomy, kmsUsed])
 
-    driversWithoutActivity = [
-        service for service in waitingList
-        if int(service[8][:2]) * 60 + int(service[8][3:]) == 0
-    ]
-    activeDrivers = [
-        service for service in waitingList
-        if int(service[8][:2]) * 60 + int(service[8][3:]) != 0
-    ]
+    driversWithoutActivity = [service for service in waitingList if int(service[8][:2]) * 60 + int(service[8][3:]) == 0]
+    activeDrivers = [service for service in waitingList if int(service[8][:2]) * 60 + int(service[8][3:]) != 0]
 
     driversWithoutActivity.sort(key=lambda service: service[1], reverse=True)
     activeDrivers.sort(key=lambda service: service[1], reverse=True)
-    activeDrivers.sort(
-        key=lambda service: int(service[4][:2]) * 60 + int(service[4][3:])
-    )
+    activeDrivers.sort(key=lambda service: int(service[4][:2]) * 60 + int(service[4][3:]))
 
     return driversWithoutActivity + activeDrivers
 
@@ -213,12 +201,7 @@ def waiting4VehiclesList(waiting4Serv, drivers):
         if driverName not in activeDrivers and accumulatedMinutes <= 270:
             waitingDrivers.append((driverName, driverInfo[0]))
 
-    waitingDrivers.sort(
-        key=lambda driver: (
-            int(driver[1][:2]) * 60 + int(driver[1][3:]),
-            driver[0]
-        )
-    )
+    waitingDrivers.sort(key=lambda driver: (int(driver[1][:2]) * 60 + int(driver[1][3:]), driver[0]))
 
     return waitingDrivers
 
