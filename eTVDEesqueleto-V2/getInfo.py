@@ -175,36 +175,27 @@ def waiting4ServicesList(drivers, vehicles, serv):
 
 def waiting4VehiclesList(waiting4Serv, drivers):
     """
-    Organizes a waiting list of drivers waiting for vehicles to 
-    become available.
+    Organizes a waiting list of drivers without an assigned vehicle.
 
     Requires:
-    waiting4Serv is list with the structure as in the 
-    output of waiting4ServicesList, concerning a 2 hour period p;
-    drivers is a dict with a structure as in the output of readDriversFile 
-    concerning a 2 hour period immediately preceding that period p; 
+    <to be completed by students>
+
     Ensures:
-    a list of tuples, where each tuple represents a driver waiting 
-    for a vehicle to become available so that he can start taking services;
-    in each tuple, the first element is the name of the driver and 
-    the second element is the hour he arrived at the company; this list
-    of tuples is ordered according to the increasing order of the second 
-    element of the tuples, and concerns period p. Drivers whose accumulated
-    activity exceeds 4 hours and 30 minutes are excluded because they have
-    already terminated their activity for the day.
+    returns a list of tuples containing the driver name,
+    arrival time and accumulated activity time, ordered by
+    arrival time and driver name.
     """
-    activeDrivers = {service[1] for service in waiting4Serv}
-    waitingDrivers = []
+
+    activeDrivers = [driverInfo[1] for driverInfo in waiting4Serv]
+    waiting4Vehicles = []
 
     for driverName, driverInfo in drivers.items():
-        accumulatedMinutes = int(driverInfo[1][:2]) * 60 + int(driverInfo[1][3:])
-        if driverName not in activeDrivers and accumulatedMinutes <= 270:
-            waitingDrivers.append((driverName, driverInfo[0]))
+        if driverName not in activeDrivers:
+            accumulatedMinutes = timeToMinutes(driverInfo[1])
 
-    waitingDrivers.sort(key=lambda driver: (int(driver[1][:2]) * 60 + int(driver[1][3:]), driver[0]))
+            if accumulatedMinutes <= 270:
+                waiting4Vehicles.append((driverName, driverInfo[0], driverInfo[1]))
 
-    return waitingDrivers
+    waiting4Vehicles.sort(key=lambda driverInfo: (timeToMinutes(driverInfo[1]), driverInfo[0]))
 
-
-
-
+    return waiting4Vehicles
