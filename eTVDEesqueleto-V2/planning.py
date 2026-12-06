@@ -65,14 +65,9 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
     services = []
     availableDrivers = deepcopy(waiting4Serv)
     waitingForVehicle = deepcopy(waiting4Vehic)
-
-    def sortAvailableDrivers():
-        availableDrivers.sort(key=lambda driverInfo: driverInfo[1], reverse=True)
-        availableDrivers.sort(key=lambda driverInfo: timeToMinutes(driverInfo[4]))
-        availableDrivers.sort(key=lambda driverInfo: 0
-            if timeToMinutes(driverInfo[8]) == 0
-            else 1)
-
+    
+    def sortAvailableDrivers(): availableDrivers.sort(key=lambda driverInfo: (0 if timeToMinutes(driverInfo[8]) == 0 else 1, timeToMinutes(driverInfo[4]) if timeToMinutes(driverInfo[8]) != 0 else 0, driverInfo[1]))
+        
     for reservation in reservationsOrdered:
         client = reservation[0]
         requestedStart = reservation[1]
