@@ -60,14 +60,17 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
     earliest eligible waiting driver.
     """
     
-    reservationsOrdered = sorted(reservations, key=lambda r: (timeToMinutes(r[1]),-timeToMinutes(r[2])))
+    reservationsOrdered = sorted(reservations, key=lambda r: (timeToMinutes(r[1]), r[0]))
 
     services = []
     availableDrivers = deepcopy(waiting4Serv)
     waitingForVehicle = deepcopy(waiting4Vehic)
     
-    def sortAvailableDrivers(): availableDrivers.sort(key=lambda driverInfo: (0 if timeToMinutes(driverInfo[8]) == 0 else 1, timeToMinutes(driverInfo[4]) if timeToMinutes(driverInfo[8]) != 0 else 0, driverInfo[1]))
-        
+    def sortAvailableDrivers():
+        availableDrivers.sort(key=lambda driverInfo: driverInfo[1], reverse=True)
+        availableDrivers.sort(key=lambda driverInfo: timeToMinutes(driverInfo[4]))
+        availableDrivers.sort(key=lambda driverInfo: timeToMinutes(driverInfo[8]))
+
     for reservation in reservationsOrdered:
         client = reservation[0]
         requestedStart = reservation[1]
@@ -88,9 +91,8 @@ def updateServices(vehicles, reservations, waiting4Serv, waiting4Vehic):
             remainingAutonomy = int(driverInfo[9]) - int(driverInfo[10])
             
             possibleStart = max(availableTime, reservationStart)
-            possibleEnd = possibleStart + serviceDuration
             
-            if (accumulatedMinutes + serviceDuration <= 300 and remainingAutonomy >= kilometres and possibleEnd <= 21 * 60):
+            if (accumulatedMinutes + serviceDuration <= 300 and remainingAutonomy >= kilometres):
                 selectedDriver = driverInfo
                 serviceStart = possibleStart
                 break
